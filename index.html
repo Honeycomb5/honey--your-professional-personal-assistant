@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Honey - Personal Assistant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3b82f6',
+            secondary: '#8b5cf6',
+            success: '#10b981',
+            warning: '#f59e0b',
+            danger: '#ef4444',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen">
+  
+  <!-- Header -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center shadow-md">
+            <span class="text-2xl">🍯</span>
+          </div>
+          <h1 class="text-2xl font-bold text-gray-900">Honey</h1>
+          <span class="text-sm text-gray-500 hidden sm:inline">Your Personal Assistant</span>
+        </div>
+        <div class="flex items-center space-x-4">
+          <button id="themeToggle" class="p-2 rounded-lg hover:bg-gray-100 transition">
+            <span id="themeIcon">🌙</span>
+          </button>
+          <button id="addTaskBtn" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition shadow-sm font-medium">
+            + Add Task
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="bg-white border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex space-x-8">
+        <button data-view="daily" class="view-tab border-b-2 border-primary text-primary px-1 py-4 font-medium transition">
+          Daily
+        </button>
+        <button data-view="weekly" class="view-tab border-b-2 border-transparent text-gray-500 hover:text-gray-700 px-1 py-4 font-medium transition">
+          Weekly
+        </button>
+        <button data-view="notes" class="view-tab border-b-2 border-transparent text-gray-500 hover:text-gray-700 px-1 py-4 font-medium transition">
+          Notes
+        </button>
+        <button data-view="completed" class="view-tab border-b-2 border-transparent text-gray-500 hover:text-gray-700 px-1 py-4 font-medium transition">
+          Completed
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Daily View -->
+    <div id="dailyView" class="view-content">
+      <div class="mb-6">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">Today's Tasks</h2>
+        <p class="text-gray-500" id="dailyDate"></p>
+      </div>
+      <div id="dailyTasks" class="space-y-4"></div>
+      <div id="dailyEmpty" class="text-center py-16 hidden">
+        <div class="text-6xl mb-4">✨</div>
+        <h3 class="text-xl font-semibold text-gray-700 mb-2">No tasks for today</h3>
+        <p class="text-gray-500">Click "Add Task" to get started</p>
+      </div>
+    </div>
+
+    <!-- Weekly View -->
+    <div id="weeklyView" class="view-content hidden">
+      <div class="mb-6">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">This Week</h2>
+        <p class="text-gray-500" id="weeklyDate"></p>
+      </div>
+      <div id="weeklyTasks" class="space-y-6"></div>
+      <div id="weeklyEmpty" class="text-center py-16 hidden">
+        <div class="text-6xl mb-4">📅</div>
+        <h3 class="text-xl font-semibold text-gray-700 mb-2">No tasks this week</h3>
+        <p class="text-gray-500">Plan your week ahead</p>
+      </div>
+    </div>
+
+    <!-- Notes View -->
+    <div id="notesView" class="view-content hidden">
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <h2 class="text-3xl font-bold text-gray-900 mb-2">Notes & Journal</h2>
+          <p class="text-gray-500">Add personal notes and diary entries</p>
+        </div>
+        <button id="addNoteBtn" class="bg-secondary text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition shadow-sm font-medium">
+          + Add Note
+        </button>
+      </div>
+      <div id="notesList" class="space-y-4"></div>
+      <div id="notesEmpty" class="text-center py-16 hidden">
+        <div class="text-6xl mb-4">📝</div>
+        <h3 class="text-xl font-semibold text-gray-700 mb-2">No notes yet</h3>
+        <p class="text-gray-500">Start journaling your thoughts</p>
+      </div>
+    </div>
+
+    <!-- Completed View -->
+    <div id="completedView" class="view-content hidden">
+      <div class="mb-6">
+        <h2 class="text-3xl font-bold text-gray-900 mb-2">Completed Tasks</h2>
+        <p class="text-gray-500">Tasks you've accomplished</p>
+      </div>
+      <div id="completedTasks" class="space-y-4"></div>
+      <div id="completedEmpty" class="text-center py-16 hidden">
+        <div class="text-6xl mb-4">🎯</div>
+        <h3 class="text-xl font-semibold text-gray-700 mb-2">No completed tasks</h3>
+        <p class="text-gray-500">Complete some tasks to see them here</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Add Task Modal -->
+  <div id="taskModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div class="p-6 border-b border-gray-200">
+        <h3 class="text-2xl font-bold text-gray-900" id="modalTitle">Add New Task</h3>
+      </div>
+      <form id="taskForm" class="p-6 space-y-5">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Task Title *</label>
+          <input type="text" id="taskTitle" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="e.g., Team meeting">
+        </div>
+        
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Description / Notes</label>
+          <textarea id="taskDescription" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="Add details about the task..."></textarea>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Date *</label>
+            <input type="date" id="taskDate" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-gray-700 mb-2">Time *</label>
+            <input type="time" id="taskTime" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+          </div>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Category *</label>
+          <div class="grid grid-cols-3 gap-3">
+            <button type="button" class="category-btn px-4 py-3 border-2 border-blue-300 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition font-medium" data-category="Work">
+              💼 Work
+            </button>
+            <button type="button" class="category-btn px-4 py-3 border-2 border-gray-300 bg-white text-gray-700 rounded-lg hover:bg-gray-50 transition font-medium" data-category="Personal">
+              🏠 Personal
+            </button>
+            <button type="button" class="category-btn px-4 py-3 border-2 border-gray-300 bg-white text-gray-700 rounded-lg hover:bg-gray-50 transition font-medium" data-category="Social">
+              👥 Social
+            </button>
+          </div>
+          <input type="hidden" id="taskCategory" value="Work" required>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Repeat</label>
+          <select id="taskRepeat" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+            <option value="none">Does not repeat</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+          </select>
+        </div>
+        
+        <div class="flex space-x-3 pt-4">
+          <button type="submit" class="flex-1 bg-primary text-white px-6 py-3 rounded-lg hover:bg-blue-600 transition font-semibold shadow-sm">
+            Save Task
+          </button>
+          <button type="button" id="cancelTaskBtn" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-semibold">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Note Modal -->
+  <div id="noteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div class="p-6 border-b border-gray-200">
+        <h3 class="text-2xl font-bold text-gray-900">Add Note</h3>
+      </div>
+      <form id="noteForm" class="p-6 space-y-5">
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Title *</label>
+          <input type="text" id="noteTitle" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-secondary focus:border-transparent" placeholder="e.g., Meeting notes">
+        </div>
+        
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Content *</label>
+          <textarea id="noteContent" required rows="6" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-secondary focus:border-transparent" placeholder="Write your note here..."></textarea>
+        </div>
+        
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-2">Date</label>
+          <input type="date" id="noteDate" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-secondary focus:border-transparent">
+        </div>
+        
+        <div class="flex space-x-3 pt-4">
+          <button type="submit" class="flex-1 bg-secondary text-white px-6 py-3 rounded-lg hover:bg-purple-600 transition font-semibold shadow-sm">
+            Save Note
+          </button>
+          <button type="button" id="cancelNoteBtn" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition font-semibold">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="notificationToast" class="fixed top-20 right-4 bg-white rounded-xl shadow-2xl border-l-4 border-primary p-5 max-w-md hidden z-50 animate-slide-in">
+    <div class="flex items-start space-x-4">
+      <div class="flex-shrink-0">
+        <span class="text-3xl">🍯</span>
+      </div>
+      <div class="flex-1">
+        <p class="font-semibold text-gray-900 mb-1">Sir, your task is due:</p>
+        <p id="notificationMessage" class="text-gray-700 mb-3"></p>
+        <div class="flex space-x-2">
+          <button id="snooze5" class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition">Snooze 5m</button>
+          <button id="snooze10" class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition">Snooze 10m</button>
+          <button id="snooze15" class="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg transition">Snooze 15m</button>
+          <button id="dismissNotification" class="px-3 py-1 text-sm bg-primary text-white hover:bg-blue-600 rounded-lg transition">Dismiss</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
